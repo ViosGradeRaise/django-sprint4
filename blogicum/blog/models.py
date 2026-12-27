@@ -10,10 +10,12 @@ class BaseModel(models.Model):
         verbose_name='Опубликовано',
         help_text='Снимите галочку, чтобы скрыть публикацию.',
     )
+# Test 14 - test_post_created_at (текущее время поста)
     created_at = models.DateTimeField(
         auto_now_add=True,
         verbose_name='Добавлено',
     )
+# Test 14
 
     class Meta:
         abstract = True
@@ -52,6 +54,8 @@ class Location(BaseModel):
         return self.name
 
 
+# Test 14 - test_post_created_at (текущее время поста)
+# Test 25 - TestPostModelAttrs::test_model_attrs[`pub_date` field] (связь со временем публикации)
 class Post(BaseModel):
     title = models.CharField(max_length=256, verbose_name='Заголовок')
     text = models.TextField(verbose_name='Текст')
@@ -62,12 +66,15 @@ class Post(BaseModel):
             'можно делать отложенные публикации.'
         ),
     )
+# Test 14, 25
+# Test 24 - TestPostModelAttrs::test_model_attrs[`image` field] (связь с картинкой)
     image = models.ImageField(
         upload_to='posts_images/',
         blank=True,
         null=True,
         verbose_name='Изображение',
     )
+# Test 24
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -98,7 +105,7 @@ class Post(BaseModel):
     def __str__(self):
         return self.title
 
-
+# Test 16 - TestCommentModelAttrs::test_model_attrs[`post` field] (связь с постом)
 class Comment(models.Model):
     post = models.ForeignKey(
         Post,
@@ -106,17 +113,24 @@ class Comment(models.Model):
         related_name='comments',
         verbose_name='Публикация',
     )
+# Test 16
+# Test 17 - TestCommentModelAttrs::test_model_attrs[`author` field] (связь с пользователем)
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name='comments',
         verbose_name='Автор комментария',
     )
+# Test 17
+# Test 11 - test_comment_created_at (создание комментария)
+# Test 18 - TestCommentModelAttrs::test_model_attrs[`text` field] (связь с текстом комментария)
+# Test 19 - TestCommentModelAttrs::test_model_attrs[`created_at` field] (связь со временем создания)
     text = models.TextField(verbose_name='Текст комментария')
     created_at = models.DateTimeField(
         auto_now_add=True,
         verbose_name='Добавлено',
     )
+# Test 11, 18, 19
 
     class Meta:
         verbose_name = 'комментарий'
