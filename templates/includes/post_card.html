@@ -1,11 +1,13 @@
 <div class="col d-flex justify-content-center">
   <div class="card" style="width: 40rem;">
     <div class="card-body">
+<!-- Test 7 - test_image_visible (отображение картинки) -->
       {% if post.image %}
         <a href="{{ post.image.url }}" target="_blank">
           <img class="border-3 rounded img-fluid img-thumbnail mb-2 mx-auto d-block" src="{{ post.image.url }}">
         </a>
       {% endif %}
+<!-- Test 7 -->
       <h5 class="card-title">{{ post.title }}</h5>
       <h6 class="card-subtitle mb-2 text-muted">
         <small>
@@ -19,9 +21,11 @@
           категории {% include "includes/category_link.html" %}
         </small>
       </h6>
+<!-- Test 12 - test_comment (отображение комментария) -->
       <p class="card-text">{{ post.text|truncatewords:10 }}</p>
       <a href="{% url 'blog:post_detail' post.id %}" class="card-link">Читать полный текст</a>
       <a href="{% url 'blog:post_detail' post.id %}" class="card-link text-muted">Комментарии ({{ post.comment_count }})</a>
+<!-- Test 12 -->
     </div>
   </div>
 </div>
