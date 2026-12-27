@@ -15,13 +15,16 @@ User = get_user_model()
 PAGE_SIZE = 10
 
 
+# Test 1 - test_unpublished (если есть фильтр снятия публикации)
 def get_published_posts():
     """Опубликованные посты с прошедшей датой и живой категорией."""
+# Test 5 - test_future_posts (отложенные посты не видны на главной)
     return Post.objects.filter(
         is_published=True,
         pub_date__lte=timezone.now(),
         category__is_published=True,
     )
+# Test 1, 5
 
 
 def paginate(request, queryset, per_page=PAGE_SIZE):
@@ -29,7 +32,7 @@ def paginate(request, queryset, per_page=PAGE_SIZE):
     paginator = Paginator(queryset, per_page)
     return paginator.get_page(request.GET.get('page'))
 
-
+# Test 6 - test_pagination (пагинация по 10, от новых к старым)
 def index(request):
     """Главная страница: по 10 последних постов на страницу."""
     posts = (
@@ -43,8 +46,9 @@ def index(request):
         'blog/index.html',
         {'page_obj': paginate(request, posts)},
     )
+# Test 6
 
-
+# Test 15 - test_post (правила доступа к посту)
 def post_detail(request, id):
     """Страница отдельной публикации.
 
@@ -66,6 +70,7 @@ def post_detail(request, id):
     )
     if not (is_owner or is_published):
         raise Http404('Пост не найден')
+# Test 15
 
     comments = post.comments.select_related('author')
     form = CommentForm()
@@ -78,14 +83,19 @@ def post_detail(request, id):
 
 def category_posts(request, category_slug):
     """Страница категории с пагинацией."""
+# Test 4 - test_unpublished_category (снятая публикация)
     category = get_object_or_404(
         Category, slug=category_slug, is_published=True,
     )
+# Test 4
+# Test 2 - test_only_own_pubs_in_category (выборка по категории)
+# Test 5 - test_future_posts (отложенные посты не видны на главной)
     posts = (
         category.posts.filter(
             is_published=True,
             pub_date__lte=timezone.now(),
         )
+# Test 2, 5
         .select_related('location', 'author')
         .annotate(comment_count=Count('comments'))
         .order_by('-pub_date')
@@ -103,16 +113,21 @@ def profile(request, username):
     Хозяин видит все свои посты (включая отложенные и скрытые),
     остальные — только опубликованные и прошедшие по дате.
     """
+# Test 3 - test_only_own_pubs_in_profile (выборка по пользователю)
+# Test 10 - test_profile (профиль или 404)
     author = get_object_or_404(User, username=username)
+# Test 10
     is_owner = request.user == author
-
+# Test 1 - test_unpublished (если нет фильтра снятия публикации)
     if is_owner:
         posts = (
             author.posts
+            # Test 3
             .select_related('category', 'location')
             .annotate(comment_count=Count('comments'))
             .order_by('-pub_date')
         )
+# Test 1
     else:
         posts = (
             author.posts.filter(
@@ -135,7 +150,7 @@ def profile(request, username):
         },
     )
 
-
+# Test 10 - test_profile (редактирование профиля через форму)
 @login_required
 def edit_profile(request):
     """Редактирование собственного профиля."""
@@ -152,8 +167,9 @@ def edit_profile(request):
         'blog/user.html',
         {'form': form, 'user_obj': user},
     )
+# Test 10
 
-
+# Test 15 - test_post (создание, редактирование, удаление постов)
 @login_required
 def post_create(request):
     """Создание нового поста."""
@@ -193,16 +209,21 @@ def post_delete(request, post_id):
     if post.author != request.user:
         return redirect('blog:post_detail', id=post_id)
 
+    form = PostForm(instance=post)
     if request.method == 'POST':
         post.delete()
         return redirect('blog:index')
-    return render(request, 'blog/detail.html', {'post': post})
+    return render(request, 'blog/create.html', {'post': post})
+# Test 15
 
-
+# Test 11 - test_comment_created_at (сохранение комментария)
+# Test 12 - test_comment (создание, редактирование, удаление комментариев)
+# Test 13 - test_404_on_comment_deleted_post (404 на комментарий под удалённым постом)
 @login_required
 def add_comment(request, post_id):
     """Добавление комментария к посту."""
     post = get_object_or_404(Post, id=post_id)
+# Test 13
     form = CommentForm(request.POST or None)
     if form.is_valid():
         comment = form.save(commit=False)
@@ -210,6 +231,7 @@ def add_comment(request, post_id):
         comment.post = post
         comment.save()
     return redirect('blog:post_detail', id=post_id)
+# Test 11
 
 
 @login_required
@@ -245,12 +267,14 @@ def delete_comment(request, post_id, comment_id):
         comment.delete()
         return redirect('blog:post_detail', id=post_id)
     return render(request, 'blog/comment.html', {'comment': comment})
+# Test 12
 
-
+# Test 9 - test_custom_err_handlers (шаблоны для пользователей, view)
 def registration(request):
     """Регистрация нового пользователя."""
     form = UserCreationForm(request.POST or None)
     if form.is_valid():
         form.save()
         return redirect('login')
-    return render(request, 'blog/registration.html', {'form': form})
+    return render(request, 'registration/registration_form.html', {'form': form})
+# Test 9
