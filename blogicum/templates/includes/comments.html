@@ -20,6 +20,7 @@
       <br>
       {{ comment.text|linebreaksbr }}
     </div>
+<!-- Test 20 - test_link_order_in_comment_template (порядок ссылок в комментарии) -->
     {% if user == comment.author %}
       <a class="btn btn-sm text-muted" href="{% url 'blog:edit_comment' post.id comment.id %}" role="button">
         Отредактировать комментарий
@@ -28,5 +29,6 @@
         Удалить комментарий
       </a>
     {% endif %}
+<!-- Test 20 -->
   </div>
 {% endfor %}
