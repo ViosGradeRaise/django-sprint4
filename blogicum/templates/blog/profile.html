@@ -11,10 +11,12 @@
       <li class="list-group-item text-muted">Роль: {% if profile.is_staff %}Админ{% else %}Пользователь{% endif %}</li>
     </ul>
     <ul class="list-group list-group-horizontal justify-content-center">
+<!-- Test 10 - test_profile (ссылки владельцу) -->
       {% if user.is_authenticated and request.user == profile %}
       <a class="btn btn-sm text-muted" href="{% url 'blog:edit_profile' %}">Редактировать профиль</a>
       <a class="btn btn-sm text-muted" href="{% url 'password_change' %}">Изменить пароль</a>
       {% endif %}
+<!-- Test 10 -->
     </ul>
   </small>
   <br>
