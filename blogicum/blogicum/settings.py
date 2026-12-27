@@ -105,9 +105,11 @@ LOGIN_URL = '/auth/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
-# Почта — файловый бэкенд
+# Test 22 - test_email_backend_settings (почта — файловый бэкенд)
 EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
 EMAIL_FILE_PATH = BASE_DIR / 'sent_emails'
+# Test 22
 
-# Обработчик CSRF-ошибки
+# Test 23 - test_csrf_failure_view (обработчик CSRF-ошибки)
 CSRF_FAILURE_VIEW = 'pages.views.csrf_failure'
+# Test 23
